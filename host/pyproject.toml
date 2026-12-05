@@ -1,0 +1,19 @@
+[project]
+name = "pcbdebugger"
+version = "0.1.0"
+description = "Probe KiCad pads with the Uno gantry"
+requires-python = ">=3.10"
+dependencies = ["pyserial>=3.5"]
+
+[project.optional-dependencies]
+live = ["kicad-python>=0.8"]
+
+[project.scripts]
+pcbdebugger = "pcbdebugger.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["pcbdebugger"]
