@@ -41,6 +41,9 @@ GantryResult gantry_test_move(uint8_t axis, uint32_t distance_um, bool negative,
                              uint32_t feed_um_s);
 /* Raise or lower the probe servo. Lowering requires a homed, idle gantry. */
 GantryResult gantry_probe(uint32_t id, bool down);
+/* M280: hold the servo at pulse_us to find the up/down values. Blocks XY motion
+ * until the probe is raised with gantry_probe(id, false). */
+GantryResult gantry_servo_test(uint16_t pulse_us);
 void gantry_stop(void);
 uint32_t gantry_ticks(void);
 void gantry_jog_input(int16_t x_rate, int16_t y_rate);

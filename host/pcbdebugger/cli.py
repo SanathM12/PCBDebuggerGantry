@@ -291,8 +291,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fresh", action="store_true", help="ignore a saved calibration")
     parser.add_argument("--side", choices=("top", "bottom"), default="top",
                         help="board side facing the probe (default: top)")
-    parser.add_argument("--feed", type=float, default=600.0,
-                        help="travel feed in mm/min, 60-600 (default: %(default)s)")
+    parser.add_argument("--feed", type=float, default=1500.0,
+                        help="travel feed in mm/min, 60-1500 (default: %(default)s)")
     parser.add_argument("--travel", type=float, nargs=2, default=(100.0, 100.0),
                         metavar=("X", "Y"), help="travel in mm; match gantry_config.h")
     parser.add_argument("-v", "--verbose", action="store_true", help="print serial traffic")

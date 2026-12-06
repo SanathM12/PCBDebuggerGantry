@@ -80,9 +80,9 @@ class SimulatorTest(unittest.TestCase):
                 link.move_to(10, 10, 600)
             self.assertEqual(raised.exception.reason, "probe_down")
             before = link.state()
-            link.send_raw("!J 1023 512")
+            link.send_raw("!J 675 337")
             time.sleep(0.5)
-            link.send_raw("!J 512 512")
+            link.send_raw("!J 337 337")
             self.assertEqual((link.state().x, link.state().y), (before.x, before.y))
 
             # The planner lifts before moving on.
@@ -143,8 +143,8 @@ class SimulatorTest(unittest.TestCase):
         output = self.run_cli("--cal", str(cal), script=[
             (3, "home"),
             (4, "calibrate FID1 R1:1"),
-            (1, "!J 1023 700"), (1.0, "!J 512 512"), (0.3, "!B"),
-            (1, "!J 700 1023"), (0.5, "!J 512 512"), (0.3, "!B"),
+            (1, "!J 675 460"), (1.0, "!J 337 337"), (0.3, "!B"),
+            (1, "!J 460 675"), (0.5, "!J 337 337"), (0.3, "!B"),
             (1, "quit"),
         ])
         self.assertIn("Homed.", output)

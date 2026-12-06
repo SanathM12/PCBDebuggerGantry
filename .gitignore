@@ -1,0 +1,23 @@
+# Firmware build outputs
+*.elf
+*.hex
+*.o
+build/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+
+# Per-machine calibration (depends on where the board sits on the bed)
+gantry_calibration.json
+sim_cal.json
+
+# Editors and OS
+.vscode/*
+!.vscode/c_cpp_properties.json
+.idea/
+*.swp
+.DS_Store

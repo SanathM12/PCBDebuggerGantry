@@ -32,15 +32,22 @@ Both A4988 drivers use 1/8 microstepping. Fit M0 and M1 and leave M2 empty
 under each driver, with USB and motor power disconnected. Match
 GANTRY_MICROSTEPS in Inc/gantry_config.h to the hardware.
 
-Confirm the routing on your shield revision. Connect each normally closed switch between its input and ground. STATUS reports 0 when released and 1 when pressed or disconnected. Check that ENABLE is held high during reset. Add a pull-up to the Uno's 5 V logic rail if your shield does not already hold it high.
+Confirm the routing on your shield revision. Connect each switch between its input (signal column) and ground (the column where every pin is connected). Set GANTRY_LIMIT_NORMALLY_OPEN in Inc/gantry_config.h to match the wiring:
+
+| Wiring | Setting | Released | Pressed | Wire broken |
+|---|---|---|---|---|
+| C to NC (normally closed) | 0 | 0 | 1 | 1 (stops, fail-safe) |
+| C to NO (normally open) | 1 | 0 | 1 | 0 (not detected) |
+
+STATUS reports the values above either way. Normally closed is safer. With normally open switches, press each switch and check STATUS before homing, because a loose wire looks like a released switch. Check that ENABLE is held high during reset. Add a pull-up to the Uno's 5 V logic rail if your shield does not already hold it high.
 
 ## Analog joystick
 
-Connect the joystick before applying motor power. Use the Uno's logic supply and a shared ground.
+Connect the joystick before applying motor power. Power it from the Uno's 3.3 V pin and share ground. The firmware expects a 3.3 V joystick (full deflection about 675 ADC counts, centre about 337); if you power it from 5 V instead, set `JOYSTICK_SUPPLY_MV` to 5000 in Inc/gantry_config.h.
 
 | Kit joystick pin | Arduino Uno pin |
 |---|---|
-| VCC / +5V | 5V |
+| VCC / +5V | 3.3V |
 | GND | GND |
 | VRx | A0 |
 | VRy | A1 |
@@ -48,7 +55,7 @@ Connect the joystick before applying motor power. Use the Uno's logic supply and
 
 On common CNC Shield V3 boards, the headers for A0/A1/A2 may be labeled Abort, Hold, and Resume. Confirm the labels on your shield with its pinout or a continuity check. Leave any other controls on those pins disconnected. The firmware expects an active-low SW contact and enables the Uno's pull-up on A2.
 
-1. Center the joystick. While the gantry is unhomed, press its button once to home X and then Y, or send HOME 1 over serial. Once homed, a centered button press is reported to the host as `BUTTON X=... Y=...` instead, which the host uses to capture fiducial positions and confirm touchdown. Send G28 to rehome a homed machine. Start each carriage within the configured seek distance of its switch (50 mm with the defaults).
+1. Center the joystick. While the gantry is unhomed, press its button once to home X and then Y, or send HOME 1 over serial. Once homed, a centered button press is reported to the host as `BUTTON X=... Y=...` instead, which the host uses to capture fiducial positions and confirm touchdown. Send G28 to rehome a homed machine. Homing works from anywhere on the axis: each axis seeks up to its full rail length (300 mm for X, 350 mm for Y).
 2. After homing completes, center the joystick before jogging. Deflect the stick to move; farther deflection increases speed up to 8 mm/s per axis. Releasing the stick stops jog pulses and keeps the homed position.
 4. A jog is bounded by the same travel settings as MOVE. A triggered home switch during jogging disables the motors and requires rehoming. Keep the motor power cutoff accessible during testing.
 
@@ -56,7 +63,7 @@ The firmware stops a jog if the joystick polling loop stops delivering samples f
 
 ## Test moves before mounting the limit switches
 
-With both limit inputs unplugged, STATUS should report x_limit=1 and y_limit=1.
+TEST runs without homing. With normally closed switches it requires both inputs unplugged (STATUS reports x_limit=1 and y_limit=1). With normally open switches it requires both switches released, and pressing one during a test move stops it.
 The TEST command accepts one signed relative distance in millimeters and an
 optional feed F in mm/s:
 
@@ -89,7 +96,7 @@ Wait for DONE after each HOME or MOVE. The initial ACK means the command was acc
 
 The move planner coordinates XY steps and ramps the feed for both TEST and
 MOVE. Acceleration and the starting feed are set in Inc/gantry_config.h.
-The regular MOVE cap is 10 mm/s. The defaults in Inc/gantry_config.h assume 5 full steps/mm, 1/8 microstepping (40 pulses/mm), and a 100 mm travel range per axis. Measure your travel, verify the home directions, and set steps/mm for your mechanics and microstep jumpers before running a powered move.
+The regular MOVE and G0 cap is 25 mm/s (F1500), with 200 mm/s² acceleration. The defaults in Inc/gantry_config.h assume 5 full steps/mm, 1/8 microstepping (40 pulses/mm), and a 100 mm travel range per axis. Measure your travel, verify the home directions, and set steps/mm for your mechanics and microstep jumpers before running a powered move.
 
 ## G-code interface (used by the host software)
 
@@ -99,11 +106,12 @@ motion finishes, so the host sends one line and waits.
 
 | Command | Action |
 |---|---|
-| `G28` | Home X then Y. Refused while the probe is down. |
-| `G0 X.. Y.. F..` / `G1` | Absolute move in mm. F is mm/min (60-600) and is modal. A missing axis keeps its position. |
+| `G28` | Home X then Y. Refused while the probe is down. `X`/`Y` words are accepted and ignored: both axes always home. |
+| `G0 X.. Y.. F..` / `G1` | Absolute move in mm. F is mm/min (60-1500, i.e. 1-25 mm/s) and is modal. A missing axis keeps its position. |
 | `M401` | Lower the probe. Needs a homed, idle gantry. |
 | `M402` | Raise the probe. |
 | `M114` | Reply `POS X=.. Y=.. PROBE=up/down HOMED=0/1`, then `ok`. |
+| `M280 S<us>` | Servo tuning: hold the arm at a pulse width (500-2500 us). Counts as probe down, so XY motion is blocked until `M402`. |
 | `M112` | Emergency stop: drivers off, probe up, rehome needed. |
 | `G21`, `G90`, `M400` | Accepted for compatibility (mm, absolute, already synchronous). |
 
@@ -119,7 +127,11 @@ tied to the Uno's ground; a servo stalling against a board can brown out the
 Uno's USB rail. Timer2 generates the 50 Hz pulse in hardware with 16 us
 resolution. Set GANTRY_PROBE_UP_US and GANTRY_PROBE_DOWN_US in
 Inc/gantry_config.h with no board under the probe, starting from a down
-position that stops short of the bed. GANTRY_PROBE_SETTLE_MS is how long
+position that stops short of the bed. To find the two values without reflashing, send `M280 S1500` and step the
+value (for example S1400, S1300) while watching the arm. Note the value where
+the arm is clear of your tallest parts (up) and where the tip just reaches the
+bed (down), put them in the config, reflash, and send `M402` to leave tuning.
+GANTRY_PROBE_SETTLE_MS is how long
 M401/M402 wait for the arm before replying.
 
 ## Simulator

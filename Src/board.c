@@ -24,12 +24,12 @@ enum
     STEP_MASK = _BV(X_STEP) | _BV(Y_STEP),
     DIR_MASK = _BV(X_DIR) | _BV(Y_DIR),
     LIMIT_MASK = _BV(X_LIMIT) | _BV(Y_LIMIT),
-    RX_CAPACITY = 64u,
     JOYSTICK_X_ADC = 0u,
     JOYSTICK_Y_ADC = 1u,
     JOYSTICK_BUTTON = PC2,
 };
 
+#define RX_CAPACITY 64u
 #define TIMER_PRESCALER 8UL
 #define SERVO_US_PER_COUNT 16u /* Timer2 at F_CPU / 256 */
 #define UART_BAUD 115200UL
@@ -109,8 +109,10 @@ void board_set_directions(uint8_t positive_axes)
 uint8_t board_active_limits(void)
 {
     uint8_t inputs = PINB;
-    return ((inputs & _BV(X_LIMIT)) ? AXIS_X : 0u) |
-           ((inputs & _BV(Y_LIMIT)) ? AXIS_Y : 0u);
+    uint8_t high = ((inputs & _BV(X_LIMIT)) ? AXIS_X : 0u) |
+                   ((inputs & _BV(Y_LIMIT)) ? AXIS_Y : 0u);
+    /* NC switches open (pin pulled high) when pressed; NO switches close to ground. */
+    return GANTRY_LIMIT_NORMALLY_OPEN ? (uint8_t)(high ^ (AXIS_X | AXIS_Y)) : high;
 }
 
 void board_enable_motors(bool enable)
@@ -130,7 +132,7 @@ void board_init(void)
     cli();
     board_enable_motors(false);
     DDRB = (DDRB & (uint8_t)~LIMIT_MASK) | _BV(DRIVER_ENABLE) | _BV(PROBE_SERVO);
-    PORTB |= LIMIT_MASK; /* Closed switches tie D9/D10 to ground. */
+    PORTB |= LIMIT_MASK; /* Pull-ups; a closed switch ties D9/D10 to ground. */
     PORTB &= (uint8_t)~_BV(PROBE_SERVO);
     TCCR2A = 0;
     TCCR2B = 0;
@@ -163,19 +165,20 @@ void board_init(void)
     sei();
 }
 
-static uint16_t read_adc(uint8_t channel)
+static uint16_t adc_convert(void)
 {
-    ADMUX = _BV(REFS0) | channel;
-    /* Discard the first result after switching channels. */
-    ADCSRA |= _BV(ADSC);
-    while (ADCSRA & _BV(ADSC))
-    {
-    }
     ADCSRA |= _BV(ADSC);
     while (ADCSRA & _BV(ADSC))
     {
     }
     return ADC;
+}
+
+static uint16_t read_adc(uint8_t channel)
+{
+    ADMUX = _BV(REFS0) | channel;
+    (void)adc_convert(); /* Discard the first result after switching channels. */
+    return adc_convert();
 }
 
 BoardJoystick board_read_joystick(void)

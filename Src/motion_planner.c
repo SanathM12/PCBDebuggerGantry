@@ -3,7 +3,7 @@
 #include "board.h"
 #include "gantry_config.h"
 
-#define MAX_AXIS_STEPS 10000L
+#define MAX_AXIS_STEPS 16000L /* 400 mm at 40 steps/mm */
 #define PLANNER_MAX_FEED_UM_S (GANTRY_TEST_MAX_FEED_UM_S > GANTRY_MAX_FEED_UM_S ? \
                                 GANTRY_TEST_MAX_FEED_UM_S : GANTRY_MAX_FEED_UM_S)
 #define MAX_STEP_RATE (PLANNER_MAX_FEED_UM_S * GANTRY_STEPS_PER_MM / 1000UL)
@@ -13,7 +13,8 @@
 #define MAX_ACCEL_STEPS_S2 (GANTRY_RAMP_ACCEL_MM_S2 * GANTRY_STEPS_PER_MM)
 
 _Static_assert(MAX_STEP_RATE <= GANTRY_TICK_HZ / 2u, "STEP needs a low tick");
-_Static_assert(GANTRY_X_TRAVEL_MM *GANTRY_STEPS_PER_MM <= MAX_AXIS_STEPS &&
+_Static_assert(MAX_AXIS_STEPS * 2L <= UINT16_MAX, "path_length searches up to twice the major axis");
+_Static_assert(GANTRY_X_TRAVEL_MM * GANTRY_STEPS_PER_MM <= MAX_AXIS_STEPS &&
                    GANTRY_Y_TRAVEL_MM * GANTRY_STEPS_PER_MM <= MAX_AXIS_STEPS,
                "Travel exceeds planner range");
 _Static_assert(GANTRY_TICK_HZ % 1000u == 0u && RAMP_TICKS > 0u &&

@@ -12,7 +12,7 @@
  * Lines starting with '!' are handled by the simulator and never reach the
  * firmware:
  *
- *     !J <x_adc> <y_adc>   hold the joystick at these 10-bit ADC readings
+ *     !J <x_adc> <y_adc>   hold the joystick at these 10-bit ADC readings (centre 337, max 675 for 3.3 V)
  *     !B                   press and release the joystick button
  *     !Q                   quit
  *
@@ -79,7 +79,8 @@ void board_servo_pulse(uint16_t pulse_us)
     {
         servo_us = pulse_us;
         fprintf(stderr, "SIM servo %u us (%s)\n", pulse_us,
-                pulse_us == GANTRY_PROBE_DOWN_US ? "down" : "up");
+                pulse_us == GANTRY_PROBE_DOWN_US ? "down"
+                : pulse_us == GANTRY_PROBE_UP_US ? "up" : "M280 test");
     }
 }
 

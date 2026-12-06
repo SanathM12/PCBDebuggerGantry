@@ -73,8 +73,9 @@ Motion commands reply only after the motion finishes.
 | Command | Action |
 |---|---|
 | `G28` | Home X, then Y |
-| `G0 X.. Y.. F..` | Absolute move in mm, feed in mm/min (60–600) |
+| `G0 X.. Y.. F..` | Absolute move in mm, feed in mm/min (60–1500) |
 | `M401` / `M402` | Lower / raise the probe |
+| `M280 S<us>` | Servo tuning: hold the arm at a pulse width (blocks XY motion until `M402`) |
 | `M114` | Report `POS X=.. Y=.. PROBE=up/down HOMED=0/1` |
 | `M112` | Emergency stop (drivers off, probe up, rehome required) |
 
@@ -111,7 +112,8 @@ PCBDebugger/
 │   └── send_commands.py  Bench script for TEST moves
 └── docs/
     ├── ARCHITECTURE.md   Design decisions and limits
-    └── FIRMWARE.md       Wiring, bench commands, servo and joystick setup
+    ├── FIRMWARE.md       Wiring, bench commands, servo and joystick setup
+    └── PROGRESS.md       Bring-up log, current settings and next steps
 ```
 
 ## Hardware
