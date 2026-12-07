@@ -81,7 +81,7 @@ class Calibration:
 
 
 class ProbePlanner:
-    def __init__(self, link: GantryLink, travel_mm: tuple[float, float] = (100.0, 100.0),
+    def __init__(self, link: GantryLink, travel_mm: tuple[float, float] = (230.0, 255.0),
                  feed_mm_min: float = 1500.0, mirror_y: bool = True):
         self.link = link
         self.travel = travel_mm

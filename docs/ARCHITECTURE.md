@@ -76,7 +76,7 @@ These changes were made to fill gaps in the proposal:
 - **Probe offset cancels out** because the same tip is used for calibration
   and probing. If you ever calibrate with a different pointer (a crosshair
   or camera), add a fixed tip offset in `planner.py`.
-- **Machine coordinates are 0 to the travel limits** (100 × 100 mm by default). The
+- **Machine coordinates are 0 to the travel limits** (230 × 255 mm as configured). The
   host checks each target before sending it, and the firmware checks again.
   Keep `--travel` in step with `gantry_config.h`.
 - **Live KiCad selection is not tested against a running KiCad.**

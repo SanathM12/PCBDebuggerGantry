@@ -105,7 +105,7 @@ KiCad (.kicad_pcb file or live IPC) ──> host CLI (Python)
 | Setting | Value |
 |---|---|
 | Steps/mm | 40 (5 full steps/mm × 1/8 microstepping). **Not yet measured.** |
-| Travel limits | 100 × 100 mm (software limits) |
+| Travel limits | X 230 mm, Y 255 mm (software limits) |
 | Rail lengths (for homing) | X 300 mm, Y 350 mm |
 | Max feed / acceleration | 25 mm/s (F1500) / 200 mm/s² |
 | Homing seek speed | 20 mm/s |
@@ -191,7 +191,7 @@ was clearly meant to accept and ignore axis words. It now homes both axes.
   - [ ] Squareness (diagonals).
   - [ ] Homing repeatability (`--test homing`).
   - [ ] Lost steps at F1500 (`--test speed`).
-- [ ] Measure the real travel and set `GANTRY_X/Y_TRAVEL_MM`.
+- [x] Measure the real travel and set `GANTRY_X/Y_TRAVEL_MM` (230 × 255 mm).
 - [ ] Probe touchdown: check it repeats, applies enough pressure, and that the settle time is enough.
 
 **Host software on the real machine**

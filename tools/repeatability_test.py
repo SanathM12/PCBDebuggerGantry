@@ -189,8 +189,8 @@ def main():
     parser.add_argument("--target", type=float, nargs=2, metavar=("X", "Y"),
                         help="point to return to, in mm (default: centre of travel)")
     parser.add_argument("--travel", type=float, nargs=2, metavar=("X", "Y"),
-                        default=(100.0, 100.0),
-                        help="machine travel in mm, as set in gantry_config.h (default: 100 100)")
+                        default=(230.0, 255.0),
+                        help="machine travel in mm, as set in gantry_config.h (default: 230 255)")
     parser.add_argument("--margin", type=float, default=5.0,
                         help="distance of the far corners from the travel edges, mm (default: 5)")
     parser.add_argument("--feed", type=float, default=1500.0,

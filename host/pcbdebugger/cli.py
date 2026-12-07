@@ -293,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="board side facing the probe (default: top)")
     parser.add_argument("--feed", type=float, default=1500.0,
                         help="travel feed in mm/min, 60-1500 (default: %(default)s)")
-    parser.add_argument("--travel", type=float, nargs=2, default=(100.0, 100.0),
+    parser.add_argument("--travel", type=float, nargs=2, default=(230.0, 255.0),
                         metavar=("X", "Y"), help="travel in mm; match gantry_config.h")
     parser.add_argument("-v", "--verbose", action="store_true", help="print serial traffic")
     args = parser.parse_args(argv)
