@@ -26,9 +26,12 @@
 #define GANTRY_TEST_DEFAULT_FEED_UM_S 10000UL
 #define GANTRY_TEST_MAX_FEED_UM_S 25000UL
 
-/* Shared ramp for TEST and MOVE. Speeds are expressed along the move path. */
+/* Shared ramp for TEST and MOVE. Speeds are expressed along the move path.
+ * Acceleration is kept gentle for accuracy: skipped steps happen mostly while
+ * speeding up or braking, not at constant speed. 100 mm/s^2 reaches F1500 in
+ * 0.25 s (3 mm), adding about 0.13 s per move compared with 200 mm/s^2. */
 #define GANTRY_RAMP_START_FEED_UM_S 1000UL
-#define GANTRY_RAMP_ACCEL_MM_S2 200UL
+#define GANTRY_RAMP_ACCEL_MM_S2 100UL
 
 /* Physical rail length per axis. The carriage can never be farther than this
  * from its home switch, so homing seeks this far and works from any position. */
@@ -76,8 +79,8 @@
 #define GANTRY_SERVO_TEST_MIN_US 500u   /* M280 S range for tuning */
 #define GANTRY_SERVO_TEST_MAX_US 2500u
 
-/* G-code feed defaults, in mm/min as G-code expects. */
-#define GCODE_DEFAULT_FEED_MM_MIN 300u
+/* Feed used by G0/G1 until a command sets F (F is modal), in mm/min. */
+#define GCODE_DEFAULT_FEED_MM_MIN 1500u
 
 #endif
 

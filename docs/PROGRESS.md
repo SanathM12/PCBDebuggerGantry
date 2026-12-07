@@ -109,11 +109,11 @@ KiCad (.kicad_pcb file or live IPC) ──> host CLI (Python)
 | Steps/mm | 40 (5 full steps/mm × 1/8 microstepping). **Not yet measured.** |
 | Travel limits | X 230 mm, Y 255 mm (software limits) |
 | Rail lengths (for homing) | X 300 mm, Y 350 mm |
-| Max feed / acceleration | 25 mm/s (F1500) / 200 mm/s² |
+| Max feed / acceleration | 25 mm/s (F1500) / 100 mm/s² |
 | Homing seek speed | 20 mm/s |
 | Joystick max jog speed | 8 mm/s per axis |
 | Servo up / down | 2500 / 1750 µs, 500 ms settle |
-| Default G-code feed | F300 (used when no `F` has been given) |
+| Default G-code feed | F1500 (used when no `F` has been given) |
 
 ## 4. Firmware cleanup (2026-12-06)
 
@@ -143,6 +143,12 @@ The firmware was restructured without changing its behavior:
 One bug was fixed: `G28 X Y` used to return `error:syntax`, though the parser
 was clearly meant to accept and ignore axis words. It now homes both axes.
 
+**Speed and accuracy defaults (2026-12-07):** `G0`/`G1` without an `F` now
+default to F1500 instead of F300, so typed commands move as fast as the host
+software's pad moves. To favour accuracy, acceleration was halved from 200 to
+100 mm/s². Skipped steps happen mostly while speeding up or braking, and this
+adds only about 0.13 s per move.
+
 ## 5. Known limitations
 
 - **Uneven step timing:** steps line up with a 4 kHz tick. At speeds that don't
@@ -153,7 +159,10 @@ was clearly meant to accept and ignore axis words. It now homes both axes.
   A4988 Vref helps; disabling the motors when idle would lose holding torque.
 - **Open-loop motion:** lost steps go undetected until the next homing.
 - **Position drift:** about 2 mm after many repeated moves at F1500 and
-  200 mm/s². Probing is most accurate soon after homing and calibration.
+  200 mm/s². Acceleration has since been halved to 100 mm/s² to reduce
+  skipped steps; rerun `tools/repeatability_test.py --test speed` to see
+  whether that fixed it. Probing is most accurate soon after homing and
+  calibration.
 - **Small touchdown offset:** the probe lands slightly off the selected pad.
   This is most likely calibration error. When you confirm a fiducial, the
   probe is up, and you judge by eye whether the tip is over the pad. That

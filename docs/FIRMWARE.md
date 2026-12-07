@@ -96,7 +96,7 @@ Wait for DONE after each HOME or MOVE. The initial ACK means the command was acc
 
 The move planner coordinates XY steps and ramps the feed for both TEST and
 MOVE. Acceleration and the starting feed are set in Inc/gantry_config.h.
-The regular MOVE and G0 cap is 25 mm/s (F1500), with 200 mm/s² acceleration. The defaults in Inc/gantry_config.h assume 5 full steps/mm, 1/8 microstepping (40 pulses/mm), and a 100 mm travel range per axis. Measure your travel, verify the home directions, and set steps/mm for your mechanics and microstep jumpers before running a powered move.
+The regular MOVE and G0 cap is 25 mm/s (F1500), with 100 mm/s² acceleration (kept gentle so the motors don't skip steps while speeding up and braking). The defaults in Inc/gantry_config.h assume 5 full steps/mm, 1/8 microstepping (40 pulses/mm), and a 100 mm travel range per axis. Measure your travel, verify the home directions, and set steps/mm for your mechanics and microstep jumpers before running a powered move.
 
 ## G-code interface (used by the host software)
 
@@ -107,7 +107,7 @@ motion finishes, so the host sends one line and waits.
 | Command | Action |
 |---|---|
 | `G28` | Home X then Y. Refused while the probe is down. `X`/`Y` words are accepted and ignored: both axes always home. |
-| `G0 X.. Y.. F..` / `G1` | Absolute move in mm. F is mm/min (60-1500, i.e. 1-25 mm/s) and is modal. A missing axis keeps its position. |
+| `G0 X.. Y.. F..` / `G1` | Absolute move in mm. F is mm/min (60-1500, i.e. 1-25 mm/s) and is modal; until a command sets it, G0/G1 use F1500. A missing axis keeps its position. |
 | `M401` | Lower the probe. Needs a homed, idle gantry. |
 | `M402` | Raise the probe. |
 | `M114` | Reply `POS X=.. Y=.. PROBE=up/down HOMED=0/1`, then `ok`. |
