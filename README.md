@@ -241,6 +241,7 @@ button, probing pads, the probe-down interlocks, emergency stop, and the CLI.
 - [x] Full workflow on the real machine: calibrate, select pad, move, touch down
 - [ ] Touchdown accuracy: small offset from calibration, with laser aiming planned (see [docs/PROGRESS.md](docs/PROGRESS.md))
 - [ ] Live KiCad selection tested against a running KiCad
+- [ ] Stiffer structure: the arm droops at the ends of travel (see [docs/PROGRESS.md](docs/PROGRESS.md))
 - [ ] Measurement capture at each probed pad
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design decisions and

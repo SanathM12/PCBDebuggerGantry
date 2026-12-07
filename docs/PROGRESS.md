@@ -171,6 +171,18 @@ was clearly meant to accept and ignore axis words. It now homes both axes.
     the pulley grub screws (one on the flat of the shaft) and the belt tension.
   - **Pen or arm flex:** look for dots that scatter randomly, not in one
     direction. Stiffen the pen mount.
+- **Stiffen the mechanical structure.** The arm droops at the extreme ends of
+  travel because of how its weight is distributed. Droop changes the probe
+  height and tilts the tip, so touchdown position and pressure vary across the
+  bed, and the error is largest at the edges. Options:
+  - Support the far end of the cantilevered axis, with a second rail or rod,
+    an idler wheel on a guide, or a gantry supported on both sides.
+  - Move heavy parts (servo, wiring, mounts) closer to the carriage, or use
+    lighter ones, so less weight hangs out on the arm.
+  - Use a stiffer member for the arm, such as aluminium extrusion or a
+    deeper section.
+  - In the meantime, keep boards near the middle of travel and calibrate with
+    fiducials close to the pads being probed.
 - **Laser aiming for calibration.** Add a small laser dot that shows where the
   probe will touch down, so fiducials are aligned on what the user sees rather
   than on a raised tip:
