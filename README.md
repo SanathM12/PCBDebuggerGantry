@@ -238,7 +238,8 @@ button, probing pads, the probe-down interlocks, emergency stop, and the CLI.
 - [x] Simulator and automated tests
 - [x] Hardware bring-up: limit switches, homing, servo, joystick, steps/mm
 - [ ] Repeatability: about 2 mm drift over long runs (see [docs/PROGRESS.md](docs/PROGRESS.md))
-- [ ] Host software tested on the real machine
+- [x] Full workflow on the real machine: calibrate, select pad, move, touch down
+- [ ] Touchdown accuracy: small offset from calibration, with laser aiming planned (see [docs/PROGRESS.md](docs/PROGRESS.md))
 - [ ] Live KiCad selection tested against a running KiCad
 - [ ] Measurement capture at each probed pad
 

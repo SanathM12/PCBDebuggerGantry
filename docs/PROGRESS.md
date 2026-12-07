@@ -7,9 +7,11 @@ the G-code reference, and [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
 
 Status as of 2026-12-07: the firmware has been brought up on the real machine,
 covering homing, limit switches, the probe servo and the joystick. Steps/mm is
-accurate to 0.25%. Repeated moves drift by about 2 mm over a long run, which
-is listed as an improvement below. The host software works end to end
-against the simulator, but has not yet run against the real machine.
+accurate to 0.25%. The full workflow works on the real machine: calibrate on
+fiducials, select a pad, move, touch down, then the next pad. Two issues are
+listed as improvements below:
+- repeated moves drift by about 2 mm over a long run;
+- touchdown lands slightly off the pad, most likely from calibration.
 
 ---
 
@@ -152,6 +154,11 @@ was clearly meant to accept and ignore axis words. It now homes both axes.
 - **Open-loop motion:** lost steps go undetected until the next homing.
 - **Position drift:** about 2 mm after many repeated moves at F1500 and
   200 mm/s². Probing is most accurate soon after homing and calibration.
+- **Small touchdown offset:** the probe lands slightly off the selected pad.
+  This is most likely calibration error. When you confirm a fiducial, the
+  probe is up, and you judge by eye whether the tip is over the pad. That
+  invites parallax error. Also, the servo arm swings in an arc, so the tip's
+  X/Y position when raised isn't exactly where it touches down.
 
 ## 6. Future improvements
 
@@ -164,6 +171,22 @@ was clearly meant to accept and ignore axis words. It now homes both axes.
     the pulley grub screws (one on the flat of the shaft) and the belt tension.
   - **Pen or arm flex:** look for dots that scatter randomly, not in one
     direction. Stiffen the pen mount.
+- **Laser aiming for calibration.** Add a small laser dot that shows where the
+  probe will touch down, so fiducials are aligned on what the user sees rather
+  than on a raised tip:
+  - **Hardware:** a 5 V laser diode module (class 2, ≤1 mW) on the probe
+    carriage, aimed at the touchdown point. Switch it with a transistor from a
+    spare shield pin, for example the SpnEn (D12) or CoolEn (A3) header.
+    Check which pins are free on your shield first.
+  - **Firmware:** an M-code to turn the laser on and off, for example
+    `M3`/`M5`. Turn it on automatically while jogging during calibration.
+  - **Offset:** if the laser can't hit the exact touchdown point, measure its
+    offset once: dot paper with the pen, then jog the laser onto the dot. The
+    difference between the two positions is the offset; store it in the
+    calibration file and let the host apply it.
+  - **Until then:** confirm each fiducial with the probe down, touching the
+    fiducial, and use three or more fiducials so the fit reports its residual
+    error.
 - **Even step timing:** time each step with its own hardware timer instead of
   the 4 kHz tick. This gives clean diagonals and allows higher speeds.
 - **Re-home or re-check a fiducial during long sessions.** This limits
@@ -195,9 +218,10 @@ was clearly meant to accept and ignore axis words. It now homes both axes.
 - [ ] Probe touchdown: check it repeats, applies enough pressure, and that the settle time is enough.
 
 **Host software on the real machine**
-- [ ] `python3 -m pcbdebugger --port /dev/ttyACM0 --board <file>.kicad_pcb`: run `status`, `home` and `pads`.
-- [ ] Calibrate on two fiducials, then `goto` a third pad. Check the scale ratio is about 1.000.
-- [ ] Full flow: select a pad, move, confirm, touch down, select the next pad.
+- [x] `python3 -m pcbdebugger --port /dev/ttyACM0 --board <file>.kicad_pcb`: run `status`, `home` and `pads`.
+- [x] Calibrate on two fiducials, then `goto` a third pad. Lands with a small
+      offset; see Future improvements (laser aiming).
+- [x] Full flow: select a pad, move, confirm, touch down, select the next pad.
 - [ ] Live KiCad mode (`--live`, KiCad 9+ with the IPC API, `pip install kicad-python`).
 
 **Repository**
