@@ -5,10 +5,11 @@ Debugger so far, and what is still left to do. See the
 [README](../README.md) for usage, [FIRMWARE.md](FIRMWARE.md) for wiring and
 the G-code reference, and [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
 
-Status as of 2026-12-06: the firmware has been brought up on the real machine,
-covering homing, limit switches, the probe servo and the joystick. The host
-software works end to end against the simulator, but has not yet run against
-the real machine.
+Status as of 2026-12-07: the firmware has been brought up on the real machine,
+covering homing, limit switches, the probe servo and the joystick. Steps/mm is
+accurate to 0.25%. Repeated moves drift by about 2 mm over a long run, which
+is listed as an improvement below. The host software works end to end
+against the simulator, but has not yet run against the real machine.
 
 ---
 
@@ -96,6 +97,8 @@ KiCad (.kicad_pcb file or live IPC) ──> host CLI (Python)
 | Joystick Y | Y was reversed: set `JOYSTICK_INVERT_Y 1`. | ✅ |
 | Joystick supply | There's no free 5 V pin, so it now runs on 3.3 V. The firmware rescales: centre about 337, full scale about 675 counts, dead zone 50. | ✅ Flashed |
 | Probe-down interlock | Confirmed on hardware: motion is refused while the probe is down. | ✅ |
+| Steps/mm | Measured about 0.5 mm error over 200 mm (0.25%). 40 steps/mm is the closest whole value. | ✅ |
+| Repeatability | Wrote [tools/repeatability_test.py](../tools/repeatability_test.py), which dots every point the gantry reaches. The run was stopped early: the target dot drifted about **2 mm** between the first cycle and one many cycles later. | ⚠️ Listed as an improvement |
 
 **Current settings** ([Inc/gantry_config.h](../Inc/gantry_config.h)):
 
@@ -147,20 +150,47 @@ was clearly meant to accept and ignore axis words. It now homes both axes.
 - **Motor whine at idle:** the motors stay energized while homed. Lowering the
   A4988 Vref helps; disabling the motors when idle would lose holding torque.
 - **Open-loop motion:** lost steps go undetected until the next homing.
+- **Position drift:** about 2 mm after many repeated moves at F1500 and
+  200 mm/s². Probing is most accurate soon after homing and calibration.
 
-## 6. Next steps
+## 6. Future improvements
+
+- **Fix the position drift.** Find the cause first, by rerunning
+  `tools/repeatability_test.py` while changing one thing at a time:
+  - **Lost steps:** run `--test speed` at F600 and at F1500. If F600 holds,
+    lower `GANTRY_RAMP_ACCEL_MM_S2` (try 100) or `GANTRY_MAX_FEED_UM_S`, or
+    raise the A4988 current.
+  - **Mechanical slip:** look for drift that keeps growing at any speed. Check
+    the pulley grub screws (one on the flat of the shaft) and the belt tension.
+  - **Pen or arm flex:** look for dots that scatter randomly, not in one
+    direction. Stiffen the pen mount.
+- **Even step timing:** time each step with its own hardware timer instead of
+  the 4 kHz tick. This gives clean diagonals and allows higher speeds.
+- **Re-home or re-check a fiducial during long sessions.** This limits
+  accumulated error until the drift is fixed.
+- **Idle motor current:** reduce the hold current or disable the drivers after
+  a timeout, to stop the whine and heat.
+- **Measurement capture:** read a DMM or ADC at each probed pad and log it
+  against the pad name.
+- **Embedded Linux host:** run the Python host on an SBC instead of a PC. The
+  serial protocol doesn't need to change.
+
+## 7. Next steps
 
 **Firmware validation**
 - [ ] `M112` during a move: it stops, reports `error:stopped`, then `ok`.
 - [ ] Press a limit switch during a move: the move faults and the machine is unhomed.
 - [ ] Reset with the probe down: the probe comes back up.
-- [ ] Pen-and-paper tests:
-  - [ ] Return-to-point repeatability.
-  - [ ] Backlash.
-  - [ ] Distance accuracy, which gives the true steps/mm.
+- [ ] Pen-and-paper tests. Most are automated by
+  [tools/repeatability_test.py](../tools/repeatability_test.py) (`--test return|backlash|homing|speed`):
+  - [x] Return-to-point repeatability: about 2 mm drift over a long run
+        (stopped early). See Future improvements.
+  - [ ] Backlash (`--test backlash`).
+  - [x] Distance accuracy: about 0.5 mm over 200 mm (0.25%). Steps/mm = 40 is
+        the closest whole value, and fiducial calibration absorbs the rest.
   - [ ] Squareness (diagonals).
-  - [ ] Homing repeatability.
-  - [ ] Lost steps at F1500.
+  - [ ] Homing repeatability (`--test homing`).
+  - [ ] Lost steps at F1500 (`--test speed`).
 - [ ] Measure the real travel and set `GANTRY_X/Y_TRAVEL_MM`.
 - [ ] Probe touchdown: check it repeats, applies enough pressure, and that the settle time is enough.
 
@@ -171,4 +201,4 @@ was clearly meant to accept and ignore axis words. It now homes both axes.
 - [ ] Live KiCad mode (`--live`, KiCad 9+ with the IPC API, `pip install kicad-python`).
 
 **Repository**
-- [ ] Commit the bring-up work. Everything since "First commit" is uncommitted.
+- [x] Bring-up and cleanup committed (`effce9f`) and pushed.

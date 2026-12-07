@@ -109,7 +109,8 @@ PCBDebugger/
 │   ├── tests/            Unit and simulator end-to-end tests
 │   └── pyproject.toml
 ├── tools/
-│   └── send_commands.py  Bench script for TEST moves
+│   ├── send_commands.py  Bench script for TEST moves
+│   └── repeatability_test.py  Pen-and-paper repeatability, backlash, homing and speed tests
 └── docs/
     ├── ARCHITECTURE.md   Design decisions and limits
     ├── FIRMWARE.md       Wiring, bench commands, servo and joystick setup
@@ -235,9 +236,12 @@ button, probing pads, the probe-down interlocks, emergency stop, and the CLI.
 - [x] Firmware: homing, coordinated moves, jogging, G-code, probe servo, interlocks
 - [x] Host: KiCad pad reading, fiducial calibration, probe sequencing, CLI
 - [x] Simulator and automated tests
-- [ ] Hardware validation on the assembled machine
+- [x] Hardware bring-up: limit switches, homing, servo, joystick, steps/mm
+- [ ] Repeatability: about 2 mm drift over long runs (see [docs/PROGRESS.md](docs/PROGRESS.md))
+- [ ] Host software tested on the real machine
 - [ ] Live KiCad selection tested against a running KiCad
 - [ ] Measurement capture at each probed pad
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design decisions and
-known limits.
+known limits, and [docs/PROGRESS.md](docs/PROGRESS.md) for the bring-up log and
+planned improvements.
