@@ -25,7 +25,7 @@ flowchart TB
         file[".kicad_pcb file"]
     end
 
-    subgraph Host["Host: Python (PC now, embedded Linux later)"]
+    subgraph Host["Host: Python (PC now, arm64 embedded Linux in progress)"]
         pads["kicad_live.py / kicad_board.py<br/>pad → board coords (mm)"]
         transform["transform.py<br/>board → machine coords"]
         planner["planner.py<br/>calibration, travel checks,<br/>lift → move → touchdown"]
@@ -108,6 +108,11 @@ PCBDebugger/
 │   │   └── kicad_live.py   KiCad IPC live selection
 │   ├── tests/            Unit and simulator end-to-end tests
 │   └── pyproject.toml
+├── embedded/             Buildroot BR2_EXTERNAL tree for the arm64 Linux host (QEMU)
+│   ├── configs/          pcbdebugger_qemu_aarch64_defconfig
+│   ├── package/          pcbdebugger Python package recipe
+│   ├── run-qemu.sh       Boot the image with the Uno passed through over USB
+│   └── board/            Kernel config fragment and rootfs overlay
 ├── tools/
 │   ├── send_commands.py  Bench script for TEST moves
 │   └── repeatability_test.py  Pen-and-paper repeatability, backlash, homing and speed tests
@@ -243,6 +248,7 @@ button, probing pads, the probe-down interlocks, emergency stop, and the CLI.
 - [ ] Live KiCad selection tested against a running KiCad
 - [ ] Stiffer structure: the arm droops at the ends of travel (see [docs/PROGRESS.md](docs/PROGRESS.md))
 - [ ] Measurement capture at each probed pad
+- [ ] Embedded Linux host: Buildroot image for a QEMU arm64 board builds and boots from `embedded/`, gantry over USB passthrough not tested yet (see [docs/PROGRESS.md](docs/PROGRESS.md))
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design decisions and
 known limits, and [docs/PROGRESS.md](docs/PROGRESS.md) for the bring-up log and

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Mount the host folder shared by QEMU (mount_tag "boards") at /mnt/boards.
+case "$1" in
+  start)
+    mkdir -p /mnt/boards
+    mount -t 9p -o trans=virtio,version=9p2000.L,ro boards /mnt/boards \
+      && echo "Board files mounted at /mnt/boards"
+    ;;
+  stop)
+    umount /mnt/boards
+    ;;
+esac

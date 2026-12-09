@@ -1,0 +1,1 @@
+source "$BR2_EXTERNAL_PCBDEBUGGER_PATH/package/pcbdebugger/Config.in"

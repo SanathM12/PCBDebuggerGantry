@@ -13,6 +13,10 @@ listed as improvements below:
 - repeated moves drift by about 2 mm over a long run;
 - touchdown lands slightly off the pad, most likely from calibration.
 
+Update 2026-12-08: an embedded Linux host has been started. The Buildroot
+BR2_EXTERNAL tree for a QEMU arm64 board is in place, and the image builds
+and boots. It hasn't been tested with the Uno attached yet. See section 7.
+
 ---
 
 ## 1. Starting point
@@ -217,9 +221,84 @@ adds only about 0.13 s per move.
 - **Measurement capture:** read a DMM or ADC at each probed pad and log it
   against the pad name.
 - **Embedded Linux host:** run the Python host on an SBC instead of a PC. The
-  serial protocol doesn't need to change.
+  serial protocol doesn't need to change. This is now in progress on an
+  emulated board; see section 7.
 
-## 7. Next steps
+## 7. Embedded Linux host (in progress, 2026-12-08)
+
+A Raspberry Pi Zero 2 W isn't available, so the host runs on an emulated
+board instead: a Buildroot arm64 Linux image booted in QEMU. The emulated
+machine matches the Pi: a 4-core Cortex-A53 with 512 MB of RAM. QEMU passes
+the real Uno through over USB, so it appears as `/dev/ttyACM0` inside the
+guest. The firmware and serial protocol don't change.
+
+**Layout**
+- Buildroot 2026.11 lives outside the repo, in `~/Desktop/EmbeddedLinux/buildroot`.
+  Build output goes to `~/Desktop/EmbeddedLinux/output`.
+- `embedded/` in this repo is a BR2_EXTERNAL tree. It holds the project's own
+  recipes, separate from Buildroot's code:
+  - `external.desc`, `Config.in`, `external.mk`: register the tree as `PCBDEBUGGER`.
+  - `package/pcbdebugger/`: a `python-package` recipe that builds `host/`
+    with setuptools and installs the `pcbdebugger` command. It selects
+    `python-serial`.
+  - `board/qemu-aarch64/linux-usb.fragment`: a kernel config fragment adding
+    the XHCI USB host, `CDC_ACM` for a genuine Uno, `CH341` for clones, and
+    9P over virtio for the shared board folder.
+  - `board/qemu-aarch64/rootfs-overlay/etc/init.d/S50boards`: a boot script
+    that mounts the host's board folder read-only at `/mnt/boards`.
+  - `configs/pcbdebugger_qemu_aarch64_defconfig`: Buildroot's
+    `qemu_aarch64_virt_defconfig` plus the project settings: hostname, root
+    password, rootfs overlay, kernel fragment, Python 3, pyserial,
+    `pcbdebugger`, and a 256 MB rootfs. It keeps Buildroot's own glibc
+    toolchain, because a partial build of it already exists. It turns off
+    Buildroot's own QEMU build, because Ubuntu's `qemu-system-aarch64` is used.
+
+**Done**
+- [x] Buildroot checked out at the 2026.11 release.
+- [x] BR2_EXTERNAL tree created: package recipe, kernel fragment, rootfs
+      overlay and defconfig.
+- [x] Defconfig checked: it loads cleanly, and every project setting survives
+      Kconfig. The `pcbdebugger` recipe resolves to `host/`.
+- [x] Image built (2026-12-08). `output/images/` holds `Image`, a 14 MB
+      kernel, and `rootfs.ext4`, a 256 MB disk. The disk was checked to contain:
+      - Python 3.14, pyserial and the `pcbdebugger` command;
+      - the `S50boards` boot script and the `pcbdebugger` hostname.
+
+      The kernel config has `USB_XHCI_PCI`, `USB_ACM`, `USB_SERIAL_CH341`,
+      `NET_9P_VIRTIO` and `9P_FS`.
+- [x] Disk space: the build filled the disk part way. It recovered by
+      emptying finished toolchain build folders while keeping their `.stamp_*`
+      markers. If the toolchain settings change, run `make clean` first.
+
+- [x] `embedded/run-qemu.sh` added. It boots the image with XHCI USB
+      passthrough of the Uno (`UNO_VID`/`UNO_PID`, or `NO_USB=1` to skip),
+      a read-only 9P share of the board folder taken from `pcb_path.txt` or
+      the first argument, and user-mode networking.
+- [x] Headless boot test (`NO_USB=1`): the login prompt appears in about 3 s.
+      Results:
+      - `uname` reports aarch64 on Linux 6.18.7, with 4 CPUs and 487 MB usable.
+      - `/mnt/boards` mounts over 9P and lists the Lab 7 KiCad files.
+      - Python 3.14 runs, and `pcbdebugger --help` works.
+      - The `cdc_acm` and `ch341` USB drivers are registered.
+
+**Not done yet**
+- [ ] Add a udev rule so QEMU can open the Uno without sudo.
+- [ ] Plug in the Uno, boot with USB passthrough, check that `/dev/ttyACM0` appears, and run
+      `pcbdebugger --port /dev/ttyACM0 --board /mnt/boards/<file>.kicad_pcb`
+      against the real gantry.
+- [ ] Optional: package the `robot_sensor` character-device kernel module
+      (in `~/Desktop/EmbeddedLinux`) with Buildroot's `kernel-module` recipe
+      type, and load it at boot.
+
+**Limitations**
+- KVM can't speed up an arm64 guest on an x86 PC, so QEMU emulates every
+  instruction. Boot and Python start-up are slower than on real hardware.
+- Live KiCad mode (`--live`) won't work from inside the guest, because KiCad
+  runs on the PC. Use `--board` with a `.kicad_pcb` file.
+- While QEMU is running it holds the Uno, so close QEMU before flashing
+  firmware.
+
+## 8. Next steps
 
 **Firmware validation**
 - [ ] `M112` during a move: it stops, reports `error:stopped`, then `ok`.

@@ -1,0 +1,7 @@
+config BR2_PACKAGE_PCBDEBUGGER
+	bool "pcbdebugger"
+	depends on BR2_PACKAGE_PYTHON3
+	select BR2_PACKAGE_PYTHON_SERIAL
+	help
+	  Host software for the PCB Debugger gantry: KiCad pad lookup,
+	  fiducial calibration and G-code over USB serial.
